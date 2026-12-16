@@ -20,7 +20,7 @@ const viewFromPath = (path: string): View => pathViews[path.toLowerCase()] || 'O
 const statusNames = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
 const statusNext: Record<number, number[]> = { 0: [1, 5], 1: [2, 5], 2: [3, 5], 3: [4], 4: [], 5: [] };
 const money = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
-const shortId = (id: string) => id.slice(0, 8).toUpperCase();
+const shortId = (id: string) => id.slice(-8).toUpperCase();
 const date = (value: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(value));
 
 function App() {
