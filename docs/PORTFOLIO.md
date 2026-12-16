@@ -38,7 +38,11 @@ Release verification passed: .NET build completed with 0 warnings and errors, al
 
 ## Screenshots
 
-Browse the [RalseiFlow screenshot gallery](../OrderFlow-Screenshots/index.html) for genuine captures from the running local application, Swagger, database, and container runtime.
+![Dashboard overview](images/dashboard-demo.png)
+
+![Order details and history](images/order-details.png)
+
+![Sales analytics](images/analytics-demo.png)
 
 ## Limitations
 

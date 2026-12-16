@@ -34,6 +34,7 @@ function Ensure-Configuration {
     $Configuration = $Configuration -replace '(?m)^JWT_SIGNING_KEY=.*$', "JWT_SIGNING_KEY=$JwtSecret"
     $Configuration = $Configuration -replace '(?m)^BOOTSTRAP_ADMIN_EMAIL=.*$', "BOOTSTRAP_ADMIN_EMAIL=$AdminEmail"
     $Configuration = $Configuration -replace '(?m)^BOOTSTRAP_ADMIN_PASSWORD=.*$', "BOOTSTRAP_ADMIN_PASSWORD=$AdminPassword"
+    $Configuration = $Configuration -replace '(?m)^SHOW_LOCAL_LOGIN_HINT=.*$', 'SHOW_LOCAL_LOGIN_HINT=true'
     [System.IO.File]::WriteAllText($EnvFile, $Configuration, [System.Text.UTF8Encoding]::new($false))
     $Credentials = @"
 OrderFlow local administrator

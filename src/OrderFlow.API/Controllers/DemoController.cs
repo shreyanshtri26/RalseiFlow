@@ -30,6 +30,17 @@ public sealed class DemoController : ControllerBase
     private static readonly Guid OrderSeven = Guid.Parse("30000000-0000-0000-0000-000000000007");
     private static readonly Guid OrderEight = Guid.Parse("30000000-0000-0000-0000-000000000008");
 
+    [HttpGet("login-hint")]
+    public IActionResult LocalLoginHint([FromServices] IConfiguration configuration)
+    {
+        if (!configuration.GetValue<bool>("Demo:ShowLocalLoginHint")) return NoContent();
+        var email = configuration["BootstrapAdmin:Email"];
+        var password = configuration["BootstrapAdmin:Password"];
+        return string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password)
+            ? NoContent()
+            : Ok(new { email, password });
+    }
+
     [HttpGet("dashboard")]
     public IActionResult Dashboard()
     {

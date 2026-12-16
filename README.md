@@ -15,13 +15,55 @@ RalseiFlow brings customer records, product catalogues, inventory, order fulfill
 
 `src/OrderFlow.Domain` contains business entities and order/stock rules. `src/OrderFlow.Application` defines API-facing records, service contracts, and FluentValidation validators. `src/OrderFlow.Infrastructure` implements the services with EF Core, PostgreSQL, and ASP.NET Identity. `src/OrderFlow.API` configures authentication and dependency injection and exposes the HTTP controllers. The React app is in `frontend/src`.
 
+## High-level design
+
+The browser loads the React workspace. Signed-in requests include a JWT; guest dashboard reads use a separate synthetic demo endpoint. The API delegates business work through application contracts and infrastructure services to PostgreSQL.
+
+```mermaid
+flowchart LR
+    Visitor[Guest or signed-in user] --> UI[React and TypeScript workspace]
+    UI -->|JSON HTTP; JWT when signed in| API[ASP.NET Core API]
+    UI -->|Anonymous read only| Demo[Public synthetic demo endpoint]
+    Demo --> UI
+    API --> Auth[ASP.NET Identity and JWT authorization]
+    API --> App[Application contracts and validators]
+    App --> Domain[Domain entities and order/stock rules]
+    App --> Infra[Infrastructure services]
+    Infra -->|EF Core| DB[(PostgreSQL)]
+```
+
+## Low-level design: creating an order
+
+The API validates the request, reads current customer and product records, checks availability, and saves the order with its status history and stock ledger entries as one transaction.
+
+```mermaid
+sequenceDiagram
+    actor Operator
+    participant UI as React workspace
+    participant API as OrdersController
+    participant Validator as CreateOrderValidator
+    participant Service as OrderService
+    participant DB as OrderFlowDbContext / PostgreSQL
+    Operator->>UI: Submit customer and product quantities
+    UI->>API: POST /api/orders with JWT
+    API->>Validator: Validate request shape
+    Validator-->>API: Validation result
+    API->>Service: Create order
+    Service->>DB: Load customer and products
+    Service->>Service: Check availability and calculate price
+    Service->>DB: Save order, status history, and stock ledger in transaction
+    DB-->>Service: Commit
+    Service-->>API: Order DTO
+    API-->>UI: 201 Created with saved totals
+```
+
 Order creation checks all requested products before reserving stock, snapshots each product's current price, and writes the order plus inventory ledger entries in one database transaction. Shipping consumes the reserved units; cancellation releases them. Status changes are checked against the lifecycle and appended to the order history.
 
 ## Start the application
 
 You need Docker Desktop on Windows, or Docker Engine and Compose v2 on Linux. Run `RUNLOCALLY.bat` on Windows. On Linux, run `chmod +x RUNLOCALLY.sh` once and then `./RUNLOCALLY.sh`. The scripts create local credentials when needed, start PostgreSQL and the API, wait for health, and run API smoke checks.
 
-Open the workspace at [http://localhost:8080](http://localhost:8080) and Swagger at [http://localhost:8080/swagger](http://localhost:8080/swagger). Local administrator credentials are written to `.local-credentials.txt`; keep that file private. `STOPLOCALLY.bat` stops the services while retaining the database volume.
+Open the workspace at [http://localhost:8080](http://localhost:8080) and Swagger at [http://localhost:8080/swagger](http://localhost:8080/swagger). Local administrator credentials are written to `.local-credentials.txt`; keep that file private. The login page can show them for the loopback demo when `SHOW_LOCAL_LOGIN_HINT=true`; this setting defaults to `false` in `.env.example`. `STOPLOCALLY.bat` stops the services while retaining the database volume.
 
 For manual Compose startup, copy `.env.example` to `.env`, fill in the required secrets, and run `docker compose up --build`. The API applies EF Core migrations on startup. This automatic setup is intended for local demos; production releases should use controlled migrations and managed secrets.
 
@@ -35,6 +77,7 @@ Registration and login are public. Registration assigns the Employee role. Authe
 | --- | --- | --- |
 | POST | `/api/auth/register`, `/api/auth/login` | Public |
 | GET | `/api/demo/dashboard` | Public synthetic demo |
+| GET | `/api/demo/login-hint` | Local credentials only when explicitly enabled |
 | GET, POST, PUT | `/api/customers` | Authenticated |
 | DELETE | `/api/customers/{id}` | Admin |
 | GET | `/api/products` | Authenticated |
@@ -48,19 +91,13 @@ Order requests contain a customer ID and product IDs with quantities. The server
 
 ## Screenshots
 
-The [screenshot gallery](OrderFlow-Screenshots/index.html) contains 15 captures covering the sign-in screen, dashboard, customers, products, inventory, order creation and history, analytics, Swagger, Docker containers, and PostgreSQL schema. The guest order reference images below were supplied during UI review; the live guest view now blurs order items and totals until sign-in.
+The images below are the latest dashboard, order detail, and analytics captures supplied for this README. In the live guest view, order items, totals, and history dates blur until sign-in.
 
-![Guest orders list reference](OrderFlow-Screenshots/14-guest-orders-reference.png)
+![Dashboard overview](docs/images/dashboard-demo.png)
 
-![Guest order details reference](OrderFlow-Screenshots/15-guest-order-detail-reference.png)
+![Order details and history](docs/images/order-details.png)
 
-![RalseiFlow API documentation](OrderFlow-Screenshots/01-swagger-overview.png)
-
-![Operations dashboard](OrderFlow-Screenshots/03-dashboard.png)
-
-![Order status history](OrderFlow-Screenshots/09-order-lifecycle.png)
-
-![Date-filtered analytics](OrderFlow-Screenshots/10-analytics.png)
+![Sales analytics](docs/images/analytics-demo.png)
 
 ## Checks
 
