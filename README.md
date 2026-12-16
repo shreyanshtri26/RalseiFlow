@@ -48,7 +48,11 @@ Order requests contain a customer ID and product IDs with quantities. The server
 
 ## Screenshots
 
-The [screenshot gallery](OrderFlow-Screenshots/index.html) contains 13 captures covering the sign-in screen, dashboard, customers, products, inventory, order creation and history, analytics, Swagger, Docker containers, and PostgreSQL schema. The README also includes several representative screens below.
+The [screenshot gallery](OrderFlow-Screenshots/index.html) contains 15 captures covering the sign-in screen, dashboard, customers, products, inventory, order creation and history, analytics, Swagger, Docker containers, and PostgreSQL schema. The guest order reference images below were supplied during UI review; the live guest view now blurs order items and totals until sign-in.
+
+![Guest orders list reference](OrderFlow-Screenshots/14-guest-orders-reference.png)
+
+![Guest order details reference](OrderFlow-Screenshots/15-guest-order-detail-reference.png)
 
 ![RalseiFlow API documentation](OrderFlow-Screenshots/01-swagger-overview.png)
 
