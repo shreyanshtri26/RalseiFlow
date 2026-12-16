@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore OrderFlow.slnx
+      - run: dotnet build OrderFlow.slnx -c Release --no-restore
+      - run: dotnet test OrderFlow.slnx -c Release --no-build
+      - run: docker compose config --quiet
+        env:
+          POSTGRES_PASSWORD: ci-placeholder-only
+          JWT_SIGNING_KEY: ci-placeholder-signing-key-not-used-in-build-123456
+      - run: docker compose build api
+        env:
+          POSTGRES_PASSWORD: ci-placeholder-only
+          JWT_SIGNING_KEY: ci-placeholder-signing-key-not-used-in-build-123456
+      - name: Smoke test public demo and protected writes
+        shell: bash
+        env:
+          POSTGRES_PASSWORD: ci-placeholder-only
+          JWT_SIGNING_KEY: ci-placeholder-signing-key-not-used-in-build-123456
+        run: |
+          set -euo pipefail
+          cleanup() { docker compose down --volumes --remove-orphans; }
+          trap cleanup EXIT
+          docker compose up --detach --wait api
+          curl --fail --silent http://localhost:8080/health
+          curl --fail --silent http://localhost:8080/login | grep -q '<div id="root">'
+          curl --fail --silent http://localhost:8080/api/demo/dashboard | grep -q 'Northstar Books'
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --header 'Content-Type: application/json' \
+            --data '{"name":"Anonymous","email":"anonymous@example.test"}' \
+            http://localhost:8080/api/customers)
+          test "$status" = "401"

@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/TestResults/
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+.dotnet-home/
+.tools/
+.git/
+.env
+.local-credentials.txt
+*.user
+*.suo
