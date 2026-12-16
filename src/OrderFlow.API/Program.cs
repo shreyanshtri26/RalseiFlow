@@ -152,6 +152,14 @@ static async Task EnsureBootstrapAdminAsync(IServiceProvider services, IConfigur
             throw new InvalidOperationException("Unable to create bootstrap administrator: " +
                 string.Join("; ", createResult.Errors.Select(error => error.Description)));
     }
+    else if (configuration.GetValue<bool>("BootstrapAdmin:ResetPasswordOnStart"))
+    {
+        var resetToken = await userManager.GeneratePasswordResetTokenAsync(user);
+        var resetResult = await userManager.ResetPasswordAsync(user, resetToken, password);
+        if (!resetResult.Succeeded)
+            throw new InvalidOperationException("Unable to reset bootstrap administrator password: " +
+                string.Join("; ", resetResult.Errors.Select(error => error.Description)));
+    }
 
     if (await userManager.IsInRoleAsync(user, "Admin")) return;
     var roleResult = await userManager.AddToRoleAsync(user, "Admin");
