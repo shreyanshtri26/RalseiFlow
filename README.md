@@ -69,7 +69,7 @@ For manual Compose startup, copy `.env.example` to `.env`, fill in the required 
 
 ## Access and API
 
-The home page is a public, read-only demo with synthetic customers, products, orders, inventory history, and analytics. Open `/login` to sign in. Demo records are static examples and do not come from the database. Any operation that changes business data asks the visitor to sign in, and the API independently requires authorization for writes. The demo uses reserved `.example.test` addresses and exposes no live customer data.
+The workspace is a public, read-only demo with synthetic customers, products, orders, inventory history, and analytics. Open `/login` to sign in. Demo records are static examples and do not come from the database. Guests can browse customer and product names, while contact details, order values, prices, stock quantities, and inventory movement details stay blurred until sign-in. Create, edit, delete, receipt, and order actions prompt visitors to sign in; the API independently requires authorization for writes. The demo uses reserved `.example.test` addresses and exposes no live customer data.
 
 Registration and login are public. Registration assigns the Employee role. Authenticated users can read products and manage customers; only Admins can create, edit, or delete products and delete customers. Admins and Employees can record stock receipts and view inventory history. Order operations require authentication. Analytics is Admin-only. On first local startup, the generated administrator email and password are saved in the ignored `.local-credentials.txt` file; do not commit that file.
 
