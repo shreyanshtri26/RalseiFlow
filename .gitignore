@@ -10,3 +10,6 @@ frontend/tsconfig.tsbuildinfo
 .tools/
 *.user
 *.suo
+
+.vercel
+.env*
