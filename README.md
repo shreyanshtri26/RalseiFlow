@@ -89,16 +89,6 @@ Registration and login are public. Registration assigns the Employee role. Authe
 
 Order requests contain a customer ID and product IDs with quantities. The server loads prices from the catalogue; clients do not submit order prices.
 
-## Screenshots
-
-The images below are the latest dashboard, order detail, and analytics captures supplied for this README. In the live guest view, order items, totals, and history dates blur until sign-in.
-
-![Dashboard overview](docs/images/dashboard-demo.png)
-
-![Order details and history](docs/images/order-details.png)
-
-![Sales analytics](docs/images/analytics-demo.png)
-
 ## Checks
 
 Run `TESTLOCALLY.bat` on Windows or `./RUNLOCALLY.sh Test` on Linux. The automated xUnit project covers domain rules and request validators. The startup scripts additionally exercise registration and login, customer and product creation, receipts, order pricing and reservations, status transitions, cancellation, inventory history, and analytics.

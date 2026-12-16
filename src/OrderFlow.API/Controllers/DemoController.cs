@@ -44,6 +44,14 @@ public sealed class DemoController : ControllerBase
     [HttpGet("dashboard")]
     public IActionResult Dashboard()
     {
+        var extraCustomerNames = new[]
+        {
+            "Alder & Ash", "Mica House", "Blue Finch Studio", "Sunday Supply", "Foxglove Press", "Golden Hour Market",
+            "Little Harbor Co.", "Paper Moon Goods", "Wild Fern Workshop", "Copperline Design", "Moss & Mineral",
+            "Cloverfield Kitchen", "Atlas Threadworks", "Poppyseed Books", "Fable & Form", "Quiet River Home",
+            "Goodland Ceramics", "Olive Street Market", "Evergreen Atelier", "Brightwell Stationery",
+            "Hearthside Collective", "Marigold Mercantile", "Westward Objects", "Kindred Table Co."
+        };
         var customers = new[]
         {
             new { id = CustomerOne, name = "Northstar Books", email = "buyer-01@example.test", phone = (string?)null, createdAtUtc = Now.AddDays(-80) },
@@ -52,8 +60,27 @@ public sealed class DemoController : ControllerBase
             new { id = CustomerFour, name = "Juniper Studio", email = "buyer-04@example.test", phone = (string?)null, createdAtUtc = Now.AddDays(-16) },
             new { id = CustomerFive, name = "Harbor Goods", email = "buyer-05@example.test", phone = (string?)null, createdAtUtc = Now.AddDays(-9) },
             new { id = CustomerSix, name = "Morrow & Pine", email = "buyer-06@example.test", phone = (string?)null, createdAtUtc = Now.AddDays(-2) }
-        };
+        }.Concat(Enumerable.Range(7, extraCustomerNames.Length).Select(index =>
+        {
+            var offset = index - 7;
+            return new
+            {
+                id = Guid.Parse($"10000000-0000-0000-0000-{index:D12}"),
+                name = extraCustomerNames[offset],
+                email = $"buyer-{index:D2}@example.test",
+                phone = offset % 4 == 0 ? null : $"+1 (415) 555-01{index:D2}",
+                createdAtUtc = Now.AddDays(-(offset * 3 + 4))
+            };
+        })).ToArray();
 
+        var extraProductNames = new[]
+        {
+            "Canvas Tool Roll", "Brass Bookend Pair", "Alder Serving Board", "Stoneware Bud Vase", "Cedar Incense Holder",
+            "Ribbed Glass Pitcher", "Wool Throw Blanket", "Leather Cable Wraps", "Linen Table Runner", "Recycled Paper Desk Pad",
+            "Maple Recipe Box", "Copper Plant Mister", "Travel Sketchbook", "Bamboo Tea Tray", "Saffron Ceramic Bowl",
+            "Wool Felt Coasters", "Oak Picture Ledge", "Hand-poured Room Spray", "Cotton Workshop Apron", "Foldable Reading Stand",
+            "Porcelain Match Striker", "Walnut Pen Cup", "Botanical Print Set", "Cork Storage Basket"
+        };
         var products = new[]
         {
             new { id = ProductOne, sku = "NB-104", name = "Field Notes Set", description = "Pocket notebooks in a linen wrap", price = 18.50m, stockOnHand = 42, availableStock = 36, isAvailable = true },
@@ -64,7 +91,47 @@ public sealed class DemoController : ControllerBase
             new { id = ProductSix, sku = "HG-607", name = "Speckled Ceramic Cup", description = "Glazed stoneware cup, sold individually", price = 22.00m, stockOnHand = 16, availableStock = 14, isAvailable = true },
             new { id = ProductSeven, sku = "MP-714", name = "Oak Desk Organizer", description = "Compact organizer in natural oak", price = 64.00m, stockOnHand = 15, availableStock = 14, isAvailable = true },
             new { id = ProductEight, sku = "HG-825", name = "Evening Candle Set", description = "Two botanical wax candles", price = 27.50m, stockOnHand = 30, availableStock = 27, isAvailable = true }
-        };
+        }.Concat(Enumerable.Range(9, extraProductNames.Length).Select(index =>
+        {
+            var offset = index - 9;
+            var stock = 6 + offset * 7 % 39;
+            var reserved = offset * 3 % Math.Min(5, stock + 1);
+            return new
+            {
+                id = Guid.Parse($"20000000-0000-0000-0000-{index:D12}"),
+                sku = $"RF-{index:D3}",
+                name = extraProductNames[offset],
+                description = $"Small-batch {extraProductNames[offset].ToLowerInvariant()} for everyday use",
+                price = Math.Round(12.00m + (offset * 7.35m % 80.00m), 2),
+                stockOnHand = stock,
+                availableStock = stock - reserved,
+                isAvailable = offset % 7 != 0
+            };
+        })).ToArray();
+
+        var extraOrders = Enumerable.Range(9, 24).Select(index =>
+        {
+            var offset = index - 9;
+            var customer = customers[(offset * 7 + 3) % customers.Length];
+            var firstProduct = products[(offset * 3 + 2) % products.Length];
+            var secondProduct = products[(offset * 5 + 7) % products.Length];
+            var firstQuantity = offset % 3 + 1;
+            var secondQuantity = offset % 2 + 1;
+            var items = new[]
+            {
+                new { productId = firstProduct.id, quantity = firstQuantity, unitPrice = firstProduct.price, lineTotal = firstProduct.price * firstQuantity },
+                new { productId = secondProduct.id, quantity = secondQuantity, unitPrice = secondProduct.price, lineTotal = secondProduct.price * secondQuantity }
+            };
+            return new
+            {
+                id = Guid.Parse($"30000000-0000-0000-0000-{index:D12}"),
+                customerId = customer.id,
+                status = offset % 6,
+                total = items.Sum(item => item.lineTotal),
+                createdAtUtc = Now.AddDays(-(offset % 28)).AddHours(-(offset * 3 % 24)),
+                items
+            };
+        }).ToArray();
 
         var orders = new[]
         {
@@ -76,23 +143,27 @@ public sealed class DemoController : ControllerBase
             new { id = OrderSix, customerId = CustomerFive, status = 3, total = 78.00m, createdAtUtc = Now.AddDays(-2), items = new[] { new { productId = ProductOne, quantity = 1, unitPrice = 18.50m, lineTotal = 18.50m }, new { productId = ProductTwo, quantity = 1, unitPrice = 32.00m, lineTotal = 32.00m }, new { productId = ProductEight, quantity = 1, unitPrice = 27.50m, lineTotal = 27.50m } } },
             new { id = OrderSeven, customerId = CustomerSix, status = 1, total = 91.50m, createdAtUtc = Now.AddDays(-2).AddHours(-5), items = new[] { new { productId = ProductSeven, quantity = 1, unitPrice = 64.00m, lineTotal = 64.00m }, new { productId = ProductEight, quantity = 1, unitPrice = 27.50m, lineTotal = 27.50m } } },
             new { id = OrderEight, customerId = CustomerFour, status = 2, total = 55.00m, createdAtUtc = Now.AddDays(-1), items = new[] { new { productId = ProductEight, quantity = 2, unitPrice = 27.50m, lineTotal = 55.00m } } }
-        };
+        }.Concat(extraOrders).ToArray();
 
+        var completedOrders = orders.Where(order => order.status != 5).ToArray();
+        var popularProducts = completedOrders
+            .SelectMany(order => order.items)
+            .GroupBy(item => item.productId)
+            .Select(group =>
+            {
+                var product = products.First(item => item.id == group.Key);
+                return new { productId = group.Key, product.sku, product.name, quantitySold = group.Sum(item => item.quantity) };
+            })
+            .OrderByDescending(product => product.quantitySold)
+            .Take(6)
+            .ToArray();
         var analytics = new
         {
-            orderCount = 7,
-            sales = 451.00m,
-            averageOrderValue = 64.43m,
-            cancelledOrders = 1,
-            popularProducts = new[]
-            {
-                new { productId = ProductOne, sku = "NB-104", name = "Field Notes Set", quantitySold = 4 },
-                new { productId = ProductTwo, sku = "ML-208", name = "Woven Market Tote", quantitySold = 3 },
-                new { productId = ProductThree, sku = "CS-316", name = "Desk Lamp", quantitySold = 1 },
-                new { productId = ProductEight, sku = "HG-825", name = "Evening Candle Set", quantitySold = 4 },
-                new { productId = ProductSix, sku = "HG-607", name = "Speckled Ceramic Cup", quantitySold = 2 },
-                new { productId = ProductSeven, sku = "MP-714", name = "Oak Desk Organizer", quantitySold = 1 }
-            }
+            orderCount = completedOrders.Length,
+            sales = completedOrders.Sum(order => order.total),
+            averageOrderValue = completedOrders.Length == 0 ? 0m : Math.Round(completedOrders.Average(order => order.total), 2),
+            cancelledOrders = orders.Count(order => order.status == 5),
+            popularProducts
         };
 
         var transactions = new[]
@@ -106,7 +177,15 @@ public sealed class DemoController : ControllerBase
             new { id = Guid.Parse("40000000-0000-0000-0000-000000000007"), productId = ProductSeven, type = 0, quantity = 15, reference = "Opening demo stock", createdAtUtc = Now.AddDays(-10) },
             new { id = Guid.Parse("40000000-0000-0000-0000-000000000008"), productId = ProductEight, type = 0, quantity = 30, reference = "Opening demo stock", createdAtUtc = Now.AddDays(-7) },
             new { id = Guid.Parse("40000000-0000-0000-0000-000000000009"), productId = ProductEight, type = 1, quantity = 3, reference = "Sample orders", createdAtUtc = Now.AddDays(-1) }
-        };
+        }.Concat(products.Skip(8).Select((product, offset) => new
+        {
+            id = Guid.Parse($"40000000-0000-0000-0000-{offset + 10:D12}"),
+            productId = product.id,
+            type = 0,
+            quantity = product.stockOnHand,
+            reference = "Demo opening stock",
+            createdAtUtc = Now.AddDays(-(offset % 20 + 1))
+        })).ToArray();
 
         var orderHistory = new Dictionary<Guid, object[]>
         {
@@ -119,6 +198,14 @@ public sealed class DemoController : ControllerBase
             [OrderSeven] = [new { status = 0, changedAtUtc = Now.AddDays(-3) }, new { status = 1, changedAtUtc = Now.AddDays(-2).AddHours(-5) }],
             [OrderEight] = [new { status = 0, changedAtUtc = Now.AddDays(-2) }, new { status = 1, changedAtUtc = Now.AddDays(-1).AddHours(-8) }, new { status = 2, changedAtUtc = Now.AddDays(-1) }]
         };
+
+        foreach (var order in extraOrders)
+        {
+            var historyStatuses = order.status == 5 ? new[] { 0, 5 } : Enumerable.Range(0, order.status + 1);
+            orderHistory[order.id] = historyStatuses
+                .Select((status, step) => (object)new { status, changedAtUtc = order.createdAtUtc.AddHours(step) })
+                .ToArray();
+        }
 
         return Ok(new { customers, products, orders, analytics, transactions, orderHistory });
     }
