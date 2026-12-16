@@ -127,6 +127,11 @@ h1,h2,.topbar h1,.panel-heading h2,.welcome-band h2,.inventory-banner h2,.modal-
 @media(max-width:500px){.order-product-head,.order-product{grid-template-columns:minmax(0,1fr) 40px 112px;gap:5px;padding-left:7px;padding-right:7px}.quantity-stepper{grid-template-columns:27px minmax(35px,1fr) 27px;gap:3px}.quantity-stepper .quantity-step{width:27px;min-width:27px;height:29px}}
 .login-card .preview-link{display:inline-flex;align-items:center;gap:7px;margin:0 0 24px;padding:8px 10px;background:transparent;color:#756C63;border-radius:6px;font:500 12px/1.2 'DM Sans',sans-serif;text-decoration:none}
 .login-card .preview-link:hover{background:#EAE2D6;color:#1E1B18}
+.password-input-wrap{position:relative;display:block;width:100%}
+.password-input-wrap input{width:100%;padding-right:48px}
+.password-visibility{position:absolute;top:50%;right:7px;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:6px;background:transparent;color:#756C63}
+.password-visibility:hover{background:#EAE2D6;color:#1E1B18}
+.password-visibility:active{transform:translateY(calc(-50% + 1px))}
 .login-credentials{padding:22px 24px;gap:15px}
 .login-credentials>div{font-size:15px}
 .login-credentials code{font-size:15px}
