@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Npgsql;
 using OrderFlow.Application;
 using OrderFlow.API;
 using OrderFlow.Infrastructure;
@@ -24,8 +25,27 @@ builder.Services.AddSwaggerGen(options => options.SwaggerDoc("v1", new OpenApiIn
     Version = "v1",
     Description = "Orders, stock & business — in one place."
 }));
-var connectionString = builder.Configuration.GetConnectionString("Default")
-    ?? throw new InvalidOperationException("Configure ConnectionStrings:Default.");
+var connectionString = builder.Configuration.GetConnectionString("Default");
+if (string.IsNullOrWhiteSpace(connectionString) &&
+    Uri.TryCreate(builder.Configuration["DATABASE_URL"], UriKind.Absolute, out var databaseUri) &&
+    databaseUri.Scheme is "postgres" or "postgresql")
+{
+    var credentials = databaseUri.UserInfo.Split(':', 2);
+    if (credentials.Length != 2 || string.IsNullOrWhiteSpace(databaseUri.AbsolutePath.Trim('/')))
+        throw new InvalidOperationException("DATABASE_URL must include a database name and credentials.");
+
+    connectionString = new NpgsqlConnectionStringBuilder
+    {
+        Host = databaseUri.Host,
+        Port = databaseUri.IsDefaultPort ? 5432 : databaseUri.Port,
+        Database = Uri.UnescapeDataString(databaseUri.AbsolutePath.Trim('/')),
+        Username = Uri.UnescapeDataString(credentials[0]),
+        Password = Uri.UnescapeDataString(credentials[1]),
+        SslMode = SslMode.Require
+    }.ConnectionString;
+}
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("Configure ConnectionStrings:Default or DATABASE_URL.");
 builder.Services.AddDbContext<OrderFlowDbContext>(options =>
     options.UseNpgsql(connectionString));
 builder.Services.AddIdentityCore<IdentityUserEntity>(options =>

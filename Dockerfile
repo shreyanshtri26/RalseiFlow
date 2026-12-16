@@ -21,7 +21,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf 
 WORKDIR /app
 COPY --from=build /app/publish .
 COPY --from=frontend /ui/dist ./wwwroot
-ENV ASPNETCORE_URLS=http://+:8080
-EXPOSE 8080
+EXPOSE 80 8080
 HEALTHCHECK --interval=10s --timeout=3s --start-period=15s --retries=10 CMD curl --fail --silent http://localhost:8080/health || exit 1
-ENTRYPOINT ["dotnet", "OrderFlow.API.dll"]
+ENTRYPOINT ["sh", "-c", "ASPNETCORE_URLS=http://+:${PORT:-80} exec dotnet OrderFlow.API.dll"]
